@@ -419,21 +419,9 @@ namespace DripDisplay
         /// <summary>Takes the wallpaper without icons. Returns true if it changed where tiles are.</summary>
         bool CaptureBackdrop()
         {
-            // Live wallpaper programs put their own window behind the icons; that one is icon-free.
-            IntPtr live = IntPtr.Zero;
-            for (IntPtr h = Native.GetWindow(progman, 5); h != IntPtr.Zero && live == IntPtr.Zero; h = Native.GetWindow(h, Native.GW_NEXT))
-            {
-                string cls = Native.ClassOf(h);
-                if (h == window || cls == "SHELLDLL_DefView" || !Native.IsWindowVisible(h)) continue;
-                RECT r; Native.GetWindowRect(h, out r);
-                if (r.L > area.L || r.T > area.T || r.R < area.R || r.B < area.B) continue;
-                if (cls != "WorkerW") live = h;
-            }
-            if (live == IntPtr.Zero || !Native.PrintWindow(live, back.Dc, 2))
-            {
-                if (!Native.PrintWindow(progman, back.Dc, 2)) return false;
-                foreach (var c in icons) PaintOut(TileAt(c));
-            }
+            bool withIcons;
+            if (!Wallpaper.Capture(back, area, window, out withIcons)) return false;
+            if (withIcons) foreach (var c in icons) PaintOut(TileAt(c));
 
             long diff = 0, n = 0;
             byte* a = (byte*)back.Bits; byte* b = (byte*)backOld.Bits;

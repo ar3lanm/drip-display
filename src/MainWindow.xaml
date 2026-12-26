@@ -28,6 +28,7 @@
 
     <!-- Large tile: glass when off, solid white when on -->
     <Style TargetType="ToggleButton" x:Key="Tile">
+      <Setter Property="Foreground" Value="White"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Height" Value="122"/>
       <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
@@ -39,9 +40,7 @@
           <Border x:Name="hover" CornerRadius="28" Background="#12FFFFFF" Opacity="0"/>
           <Border x:Name="on" CornerRadius="28" Background="White" Opacity="0"/>
           <Border CornerRadius="28" Background="{StaticResource Sheen}" BorderBrush="{StaticResource Edge}" BorderThickness="1"/>
-          <ContentPresenter x:Name="text" Margin="18,16">
-            <TextElement.Foreground><SolidColorBrush Color="White"/></TextElement.Foreground>
-          </ContentPresenter>
+          <ContentPresenter Margin="18,16"/>
         </Grid>
         <ControlTemplate.Triggers>
           <Trigger Property="IsMouseOver" Value="True">
@@ -60,13 +59,13 @@
           </Trigger>
           <Trigger Property="IsChecked" Value="True">
             <Trigger.EnterActions><BeginStoryboard><Storyboard>
-              <DoubleAnimation Storyboard.TargetName="on" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.25" EasingFunction="{StaticResource Out}"/>
-              <ColorAnimation Storyboard.TargetName="text" Storyboard.TargetProperty="(TextElement.Foreground).(SolidColorBrush.Color)" To="Black" Duration="0:0:0.2"/>
+              <DoubleAnimation Storyboard.TargetName="on" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.2" EasingFunction="{StaticResource Out}"/>
             </Storyboard></BeginStoryboard></Trigger.EnterActions>
             <Trigger.ExitActions><BeginStoryboard><Storyboard>
-              <DoubleAnimation Storyboard.TargetName="on" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.3" EasingFunction="{StaticResource Out}"/>
-              <ColorAnimation Storyboard.TargetName="text" Storyboard.TargetProperty="(TextElement.Foreground).(SolidColorBrush.Color)" To="White" Duration="0:0:0.2"/>
+              <DoubleAnimation Storyboard.TargetName="on" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2" EasingFunction="{StaticResource Out}"/>
             </Storyboard></BeginStoryboard></Trigger.ExitActions>
+            <!-- The texts belong to the button itself, so the colour has to be set there -->
+            <Setter Property="Foreground" Value="Black"/>
           </Trigger>
         </ControlTemplate.Triggers>
       </ControlTemplate></Setter.Value></Setter>
@@ -280,5 +279,7 @@
 
       <Button x:Name="ExitBtn" Style="{StaticResource Quietly}" Height="42" Margin="0,18,0,0" Content="{DynamicResource quitAll}"/>
     </StackPanel>
+    <!-- Shown where Windows draws no frame of its own -->
+    <Border x:Name="Frame" BorderBrush="#4DFFFFFF" BorderThickness="1" IsHitTestVisible="False" Visibility="Collapsed"/>
   </Grid>
 </Window>

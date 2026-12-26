@@ -17,8 +17,8 @@ using GDI = System.Drawing;
 
 [assembly: AssemblyTitle("Drip Display")]
 [assembly: AssemblyProduct("Drip Display")]
-[assembly: AssemblyDescription("Liquid glass for the Windows 11 taskbar and desktop icons")]
-[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyDescription("Liquid glass for the Windows 10 and 11 taskbar and desktop icons")]
+[assembly: AssemblyVersion("1.1.0.0")]
 
 namespace DripDisplay
 {
@@ -167,7 +167,17 @@ namespace DripDisplay
                 e.Handled = true; Find<Popup>("LanguageMenu").IsOpen = false; Find<Button>("LanguageBtn").Focus();
             };
 
-            window.SourceInitialized += delegate
+            if (!Os.WindowBlur)
+            {
+                // Before Windows 11 22H2: a frameless window, darker because the blur is weaker, with an edge of its own.
+                System.Windows.Shell.WindowChrome.SetWindowChrome(window, null);
+                window.WindowStyle = WindowStyle.None;
+                window.AllowsTransparency = true;
+                Find<Grid>("Root").Background = new SolidColorBrush(Color.FromArgb(0xD8, 0x10, 0x10, 0x10));
+                Find<Border>("Frame").Visibility = Visibility.Visible;
+                window.SourceInitialized += delegate { Native.BlurBehind(new WindowInteropHelper(window).Handle); };
+            }
+            else window.SourceInitialized += delegate
             {
                 // Let Windows blur what is behind the window: real glass, for free.
                 var source = (HwndSource)PresentationSource.FromVisual(window);

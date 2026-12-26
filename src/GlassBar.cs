@@ -52,11 +52,14 @@ namespace DripDisplay
         byte[] icons; // premultiplied BGRA
         float[] flat;
         double[] sums;
-        int[] columns;
+        int[] columns, bins;
 
         bool darkTheme = true, recut = true, relayout, shown, usable, windowsBehind, covered;
         long lastTick, lastCapture, lastBackdrop, lastLook, activeUntil, badSince = -1, backdropWait;
         double glow, glowX, glowY;
+        long shownAt, nextCheck;
+        int mismatches;
+        bool rejected; // until the switch is turned off and on again
         int stamp = -1, dirtyL, dirtyR; // columns whose shape has to be rebuilt
 
         const long Never = -100000;
@@ -73,7 +76,7 @@ namespace DripDisplay
 
             RECT r;
             if (!Native.GetWindowRect(Taskbar, out r) || r.W < 100 || r.H < 16 || r.W < r.H || !Native.IsWindowVisible(Taskbar)) { Release(); return false; }
-            if (InTaskView(r)) { Release(); return false; }
+            if (rejected || InTaskView(r)) { Release(); return false; }
             bool moved = r.L != rect.L || r.T != rect.T;
             if (r.W != W || r.H != H || cap == null) Resize(r.W, r.H);
             rect = r;
@@ -161,8 +164,15 @@ namespace DripDisplay
             if (glassDirty) BuildGlass(s, 0, W); else if (shapeDirty) BuildGlass(s, dirtyL, dirtyR);
             dirtyL = W; dirtyR = 0;
 
+            if (!shown) { shownAt = now; mismatches = 0; }
             if (shapeDirty || glassDirty || iconsDirty || light || moved || !shown) Present();
             KeepInPlace();
+            if (Os.ClassicTaskbar && now - shownAt < 6000 && now >= nextCheck)
+            {
+                nextCheck = now + 300;
+                mismatches = LooksRight() ? 0 : mismatches + 1;
+                if (mismatches >= 5) { rejected = true; Log.Write(new InvalidOperationException("This Windows does not show the glass taskbar as expected; using the normal one.")); Release(); return false; }
+            }
             return active || flowing || light || (windowsBehind && backdropWait < 100);
         }
 
@@ -198,8 +208,13 @@ namespace DripDisplay
         {
             IntPtr f = Native.GetForegroundWindow();
             RECT q;
-            return f != IntPtr.Zero && Native.GetWindowRect(f, out q) && q.L < r.R && q.R > r.L && q.T < r.B && q.B > r.T
-                && Native.ClassOf(f) == "XamlExplorerHostIslandWindow";
+            if (f == IntPtr.Zero || !Native.GetWindowRect(f, out q) || q.L >= r.R || q.R <= r.L || q.T >= r.B || q.B <= r.T) return false;
+            string cls = Native.ClassOf(f);
+            if (cls == "XamlExplorerHostIslandWindow" || cls == "MultitaskingViewFrame") return true;
+            // Later versions of Windows 10 use a general window class, but the window belongs to Explorer itself.
+            uint a, b;
+            return Os.ClassicTaskbar && cls == "Windows.UI.Core.CoreWindow" && Native.GetWindowThreadProcessId(f, out a) != 0
+                && Native.GetWindowThreadProcessId(Native.FindWindow("Shell_TrayWnd", null), out b) != 0 && a == b;
         }
 
         /// <summary>Is a full-screen program in front of the taskbar?</summary>
@@ -237,18 +252,15 @@ namespace DripDisplay
 
         bool CaptureBackdrop(RECT r, bool windows)
         {
-            if (windows && Native.SetWindowDisplayAffinity(overlay.Handle, 0x11))
+            if (windows && Os.HideFromCapture && Native.SetWindowDisplayAffinity(overlay.Handle, 0x11))
             {
                 // Our window is left out of screen captures just for this copy.
                 IntPtr dc = Native.GetDC(IntPtr.Zero);
                 try { return Native.BitBlt(back.Dc, 0, 0, W, H, dc, r.L, r.T, 0x00CC0020); }
                 finally { Native.ReleaseDC(IntPtr.Zero, dc); Native.SetWindowDisplayAffinity(overlay.Handle, 0); }
             }
-            IntPtr pm = Native.FindWindow("Progman", null);
-            RECT p;
-            if (pm == IntPtr.Zero || !Native.GetWindowRect(pm, out p) || p.W <= 0 || p.H <= 0) return false;
-            using (var d = new Dib(p.W, p.H))
-                return Native.PrintWindow(pm, d.Dc, 2) && Native.BitBlt(back.Dc, 0, 0, W, H, d.Dc, r.L - p.L, r.T - p.T, 0x00CC0020);
+            bool icons;
+            return Wallpaper.Capture(back, r, IntPtr.Zero, out icons);
         }
 
         /// <summary>Ignores the invisible flicker of video wallpapers, which would rebuild the glass all day.</summary>
@@ -316,28 +328,51 @@ namespace DripDisplay
 
         // ---------------------------------------------------------------- icons
 
-        /// <summary>Cuts icons and text out of the taskbar's flat background and finds the capsules they need.</summary>
-        bool ExtractIcons(long now, Settings s)
+        /// <summary>Windows 11: the strip above the buttons is always empty, so it gives the background colour per column.</summary>
+        void FindBackground(byte* p, int from, int to)
         {
-            byte* p = (byte*)prev.Bits;
-            int skip = (int)Math.Ceiling(scale), refEnd = Math.Max(skip + 1, (int)(3.5 * scale));
-
-            // The strip above the buttons is always empty, so it gives the background colour per column.
             for (int x = 0; x < W; x++)
                 for (int k = 0; k < 3; k++)
                 {
                     int sum = 0;
-                    for (int y = skip; y < refEnd; y++) sum += p[(y * W + x) * 4 + k];
-                    sums[(x + 1) * 3 + k] = sums[x * 3 + k] + sum / (double)(refEnd - skip);
+                    for (int y = from; y < to; y++) sum += p[(y * W + x) * 4 + k];
+                    sums[(x + 1) * 3 + k] = sums[x * 3 + k] + sum / (double)(to - from);
                 }
             int rad = (int)(12 * scale);
-            double lum = 0;
             for (int x = 0; x < W; x++)
             {
                 int a = Math.Max(0, x - rad), b = Math.Min(W, x + rad + 1);
-                for (int k = 0; k < 3; k++) { flat[x * 3 + k] = (float)((sums[b * 3 + k] - sums[a * 3 + k]) / (b - a)); lum += flat[x * 3 + k]; }
+                for (int k = 0; k < 3; k++) flat[x * 3 + k] = (float)((sums[b * 3 + k] - sums[a * 3 + k]) / (b - a));
             }
-            darkTheme = lum / (W * 3) < 128;
+        }
+
+        /// <summary>
+        /// Windows 10: highlighted buttons reach the top edge, so no strip is empty. But the background
+        /// is one colour, and by far the most common one.
+        /// </summary>
+        void FindPlainBackground(byte* p)
+        {
+            if (bins == null) bins = new int[32768];
+            Array.Clear(bins, 0, bins.Length);
+            int n = W * H, best = 0;
+            for (int i = 0; i < n; i += 3) bins[(p[i * 4] >> 3) << 10 | (p[i * 4 + 1] >> 3) << 5 | p[i * 4 + 2] >> 3]++;
+            for (int i = 1; i < bins.Length; i++) if (bins[i] > bins[best]) best = i;
+            long b = 0, g = 0, r = 0, count = 0;
+            for (int i = 0; i < n; i += 3)
+                if (((p[i * 4] >> 3) << 10 | (p[i * 4 + 1] >> 3) << 5 | p[i * 4 + 2] >> 3) == best) { b += p[i * 4]; g += p[i * 4 + 1]; r += p[i * 4 + 2]; count++; }
+            for (int x = 0; x < W; x++) { flat[x * 3] = b / (float)count; flat[x * 3 + 1] = g / (float)count; flat[x * 3 + 2] = r / (float)count; }
+        }
+
+        /// <summary>Cuts icons and text out of the taskbar's flat background and finds the capsules they need.</summary>
+        bool ExtractIcons(long now, Settings s)
+        {
+            byte* p = (byte*)prev.Bits;
+            int skip = Os.ClassicTaskbar ? 0 : (int)Math.Ceiling(scale), refEnd = Math.Max(skip + 1, (int)(3.5 * scale));
+
+            if (Os.ClassicTaskbar) FindPlainBackground(p); else FindBackground(p, skip, refEnd);
+            double lum = 0;
+            foreach (float v in flat) lum += v;
+            darkTheme = lum / flat.Length < 128;
 
             Array.Clear(columns, 0, W);
             fixed (byte* o = icons) fixed (float* bgp = flat)
@@ -460,7 +495,8 @@ namespace DripDisplay
         /// <summary>Signed distance to the capsules, melted together where they come close, for some columns.</summary>
         void BuildShape(Settings s, int from, int to)
         {
-            double top = 2 * scale, bottom = H - 2 * scale, cy = (top + bottom) / 2, hh = (bottom - top) / 2, melt = 16 * scale;
+            // The classic taskbar is lower and has its button markers on the very edge, so the glass uses all of it.
+            double inset = (Os.ClassicTaskbar ? 0.5 : 2) * scale, top = inset, bottom = H - inset, cy = (top + bottom) / 2, hh = (bottom - top) / 2, melt = 16 * scale;
             fixed (float* d = dist)
             {
                 for (int y = 0; y < H; y++) for (int x = from; x < to; x++) d[y * W + x] = 1000;
@@ -544,7 +580,7 @@ namespace DripDisplay
         {
             byte* o = (byte*)output.Bits;
             double reach = 95 * scale, inv = 1 / (reach * reach);
-            bool lit = glow > 0.005;
+            bool lit = glow > 0.005, clip = Os.ClassicTaskbar; // square buttons must not stick out of the round ends
             int lx0 = (int)(glowX - reach * 1.6), lx1 = (int)(glowX + reach * 1.6);
             fixed (byte* gl = glass) fixed (byte* ic = icons)
                 for (int y = 0; y < H; y++)
@@ -561,9 +597,15 @@ namespace DripDisplay
                         int ia = ic[i + 3];
                         if (ia != 0)
                         {
+                            int ib = ic[i], ig = ic[i + 1], ir = ic[i + 2];
+                            if (clip && cover[p] != 255)
+                            {
+                                int cv = cover[p];
+                                ia = ia * cv / 255; ib = ib * cv / 255; ig = ig * cv / 255; ir = ir * cv / 255;
+                            }
                             int k = 255 - ia;
-                            b = ic[i] + (b * k + 127) / 255; g = ic[i + 1] + (g * k + 127) / 255;
-                            r = ic[i + 2] + (r * k + 127) / 255; a = ia + (a * k + 127) / 255;
+                            b = ib + (b * k + 127) / 255; g = ig + (g * k + 127) / 255;
+                            r = ir + (r * k + 127) / 255; a = ia + (a * k + 127) / 255;
                             if (b > a) b = a; if (g > a) g = a; if (r > a) r = a;
                         }
                         o[i] = (byte)b; o[i + 1] = (byte)g; o[i + 2] = (byte)r; o[i + 3] = (byte)a;
@@ -572,6 +614,31 @@ namespace DripDisplay
             var pos = new PT(rect.L, rect.T); var size = new PT(W, H); var zero = new PT(0, 0);
             var bl = new BLEND { Alpha = 255, Format = 1 };
             Native.UpdateLayeredWindow(overlay.Handle, IntPtr.Zero, ref pos, ref size, output.Dc, ref zero, 0, ref bl, 2);
+        }
+
+        /// <summary>
+        /// Compares the screen with what we drew. Windows 10 exists in many versions; if one of them
+        /// shows something else, a normal taskbar is better than a broken one.
+        /// </summary>
+        bool LooksRight()
+        {
+            if (Native.GetForegroundWindow() == IntPtr.Zero) return true; // locked or switching users
+            int seen = 0, wrong = 0;
+            using (var d = new Dib(W, H))
+            {
+                IntPtr dc = Native.GetDC(IntPtr.Zero);
+                bool ok = Native.BitBlt(d.Dc, 0, 0, W, H, dc, rect.L, rect.T, 0x00CC0020);
+                Native.ReleaseDC(IntPtr.Zero, dc);
+                if (!ok) return true;
+                byte* a = (byte*)d.Bits; byte* b = (byte*)output.Bits;
+                for (int i = 0; i < W * H; i += 7)
+                {
+                    if (b[i * 4 + 3] != 255) continue;
+                    seen++;
+                    if (Math.Abs(a[i * 4] - b[i * 4]) + Math.Abs(a[i * 4 + 1] - b[i * 4 + 1]) + Math.Abs(a[i * 4 + 2] - b[i * 4 + 2]) > 90) wrong++;
+                }
+            }
+            return seen == 0 || wrong < seen / 2;
         }
 
         void FreeBitmaps()

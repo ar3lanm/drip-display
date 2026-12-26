@@ -49,6 +49,8 @@ namespace DripDisplay
         [DllImport("user32.dll")] public static extern bool UpdateLayeredWindow(IntPtr h, IntPtr dst, IntPtr pos, ref PT size, IntPtr src, ref PT srcPos, int key, ref BLEND b, int flags);
         [DllImport("user32.dll")] public static extern IntPtr GetAncestor(IntPtr h, uint f);
         [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+        [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint process);
+        [DllImport("user32.dll")] static extern int SetWindowCompositionAttribute(IntPtr h, ref COMPOSITION c);
         [DllImport("user32.dll")] public static extern bool IsZoomed(IntPtr h);
         [DllImport("user32.dll")] public static extern short GetAsyncKeyState(int k);
         [DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr h, int m, IntPtr w, IntPtr l);
@@ -80,6 +82,23 @@ namespace DripDisplay
         public const int GWL_EXSTYLE = -20;
         public const long WS_EX_LAYERED = 0x80000, WS_EX_TRANSPARENT = 0x20;
         public const uint GW_NEXT = 2, GW_PREV = 3;
+
+        [StructLayout(LayoutKind.Sequential)] struct ACCENT { public int State, Flags; public uint Color; public int Animation; }
+        [StructLayout(LayoutKind.Sequential)] struct COMPOSITION { public int Attribute; public IntPtr Data; public int Size; }
+
+        /// <summary>Blurs what is behind one of our own windows, the way Windows 10 does it for its menus.</summary>
+        public static void BlurBehind(IntPtr h)
+        {
+            var a = new ACCENT { State = 3 }; // ACCENT_ENABLE_BLURBEHIND
+            IntPtr p = Marshal.AllocHGlobal(Marshal.SizeOf(a));
+            try
+            {
+                Marshal.StructureToPtr(a, p, false);
+                var c = new COMPOSITION { Attribute = 19, Data = p, Size = Marshal.SizeOf(a) };
+                SetWindowCompositionAttribute(h, ref c);
+            }
+            finally { Marshal.FreeHGlobal(p); }
+        }
 
         public static string ClassOf(IntPtr h)
         {

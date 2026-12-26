@@ -2,7 +2,7 @@
 
 <h1 align="center">Drip Display</h1>
 
-<p align="center">Liquid glass for the Windows 11 taskbar and desktop icons.</p>
+<p align="center">Liquid glass for the Windows 10 and 11 taskbar and desktop icons.</p>
 
 <img src="docs/window.png" width="402" alt="The Drip Display settings window: black and white glass, two large switches, three sliders">
 
@@ -15,7 +15,7 @@
 
 ## Install
 
-You need Windows 11, 64-bit. Nothing else has to be installed first.
+You need Windows 11, or Windows 10 version 2004 or later (experimental), 64-bit. Nothing else has to be installed first.
 
 1. Open the [latest release](../../releases/latest) and download **`DripDisplay-Setup.exe`**.
 2. Double-click the downloaded file. It installs in a few seconds, without administrator rights, and the Drip Display window opens.
@@ -29,7 +29,7 @@ You need Windows 11, 64-bit. Nothing else has to be installed first.
 
 **Update:** download the new `DripDisplay-Setup.exe` and run it. Your settings stay.
 
-**Remove:** open Windows Settings → Apps → Installed apps, find Drip Display, click ⋯ and then **Uninstall**.
+**Remove:** open Windows Settings → Apps → Installed apps (on Windows 10: Apps & features), find Drip Display, click ⋯ and then **Uninstall**.
 
 **Without installing:** download `DripDisplay.exe` instead and just start it.
 
@@ -38,7 +38,7 @@ You need Windows 11, 64-bit. Nothing else has to be installed first.
 <details>
 <summary><b>中文</b></summary>
 
-需要 64 位 Windows 11，无需事先安装其他软件。
+需要 64 位 Windows 11，或 Windows 10 2004 及更高版本（实验性支持），无需事先安装其他软件。
 
 1. 打开[最新版本](../../releases/latest)，下载 **`DripDisplay-Setup.exe`**。
 2. 双击下载的文件。几秒钟即可完成安装，不需要管理员权限，随后会打开 Drip Display 窗口。
@@ -52,7 +52,7 @@ You need Windows 11, 64-bit. Nothing else has to be installed first.
 
 **更新：** 下载并运行新的 `DripDisplay-Setup.exe`，设置会保留。
 
-**卸载：** Windows 设置 → 应用 → 安装的应用 → Drip Display → ⋯ → **卸载**。
+**卸载：** Windows 设置 → 应用 → 安装的应用（Windows 10 中为"应用和功能"）→ Drip Display → ⋯ → **卸载**。
 
 **免安装使用：** 改为下载 `DripDisplay.exe`，直接运行即可。
 
@@ -61,7 +61,7 @@ You need Windows 11, 64-bit. Nothing else has to be installed first.
 <details>
 <summary><b>हिन्दी</b></summary>
 
-आपको 64-bit Windows 11 चाहिए। पहले से कुछ और इंस्टॉल करने की ज़रूरत नहीं है।
+आपको 64-bit Windows 11 या Windows 10 (संस्करण 2004 या बाद का, प्रायोगिक) चाहिए। पहले से कुछ और इंस्टॉल करने की ज़रूरत नहीं है।
 
 1. [नवीनतम रिलीज़](../../releases/latest) खोलें और **`DripDisplay-Setup.exe`** डाउनलोड करें।
 2. डाउनलोड की गई फ़ाइल पर डबल-क्लिक करें। यह कुछ सेकंड में, बिना एडमिनिस्ट्रेटर अनुमति के, इंस्टॉल हो जाती है और Drip Display की विंडो खुल जाती है।
@@ -75,7 +75,7 @@ You need Windows 11, 64-bit. Nothing else has to be installed first.
 
 **अपडेट:** नई `DripDisplay-Setup.exe` डाउनलोड करके चलाएँ। आपकी सेटिंग्स बनी रहेंगी।
 
-**हटाना:** Windows Settings → Apps → Installed apps → Drip Display → ⋯ → **Uninstall**।
+**हटाना:** Windows Settings → Apps → Installed apps (Windows 10 में Apps & features) → Drip Display → **Uninstall**।
 
 **बिना इंस्टॉल किए:** इसकी जगह `DripDisplay.exe` डाउनलोड करें और सीधे चलाएँ।
 
@@ -84,7 +84,7 @@ You need Windows 11, 64-bit. Nothing else has to be installed first.
 <details>
 <summary><b>Español</b></summary>
 
-Necesitas Windows 11 de 64 bits. No hace falta instalar nada antes.
+Necesitas Windows 11, o Windows 10 versión 2004 o posterior (experimental), de 64 bits. No hace falta instalar nada antes.
 
 1. Abre la [última versión](../../releases/latest) y descarga **`DripDisplay-Setup.exe`**.
 2. Haz doble clic en el archivo descargado. Se instala en unos segundos, sin permisos de administrador, y se abre la ventana de Drip Display.
@@ -98,7 +98,7 @@ Necesitas Windows 11 de 64 bits. No hace falta instalar nada antes.
 
 **Actualizar:** descarga el nuevo `DripDisplay-Setup.exe` y ejecútalo. Tu configuración se conserva.
 
-**Desinstalar:** Configuración de Windows → Aplicaciones → Aplicaciones instaladas → Drip Display → ⋯ → **Desinstalar**.
+**Desinstalar:** Configuración de Windows → Aplicaciones → Aplicaciones instaladas (en Windows 10: Aplicaciones y características) → Drip Display → ⋯ → **Desinstalar**.
 
 **Sin instalar:** descarga `DripDisplay.exe` y ábrelo directamente.
 
@@ -109,7 +109,7 @@ Necesitas Windows 11 de 64 bits. No hace falta instalar nada antes.
 
 <div dir="rtl">
 
-تحتاج إلى Windows 11 بنظام 64 بت، ولا يلزم تثبيت أي شيء آخر قبل ذلك.
+تحتاج إلى Windows 11، أو Windows 10 بالإصدار 2004 أو أحدث (دعم تجريبي)، بنظام 64 بت، ولا يلزم تثبيت أي شيء آخر قبل ذلك.
 
 1. افتح [أحدث إصدار](../../releases/latest) ونزّل الملف **`DripDisplay-Setup.exe`**.
 2. انقر نقرًا مزدوجًا على الملف. يكتمل التثبيت خلال ثوانٍ دون صلاحيات المسؤول، ثم تُفتح نافذة Drip Display.
@@ -123,7 +123,7 @@ Necesitas Windows 11 de 64 bits. No hace falta instalar nada antes.
 
 **التحديث:** نزّل ملف `DripDisplay-Setup.exe` الجديد وشغّله. تبقى إعداداتك كما هي.
 
-**الإزالة:** إعدادات Windows ← التطبيقات ← التطبيقات المثبتة ← Drip Display ← ⋯ ← **إلغاء التثبيت**.
+**الإزالة:** إعدادات Windows ← التطبيقات ← التطبيقات المثبتة (في Windows 10: التطبيقات والميزات) ← Drip Display ← ⋯ ← **إلغاء التثبيت**.
 
 **دون تثبيت:** نزّل `DripDisplay.exe` بدلًا من ذلك وشغّله مباشرة.
 
@@ -134,7 +134,7 @@ Necesitas Windows 11 de 64 bits. No hace falta instalar nada antes.
 <details>
 <summary><b>Français</b></summary>
 
-Il vous faut Windows 11 en 64 bits. Rien d'autre à installer avant.
+Il vous faut Windows 11, ou Windows 10 version 2004 ou ultérieure (expérimental), en 64 bits. Rien d'autre à installer avant.
 
 1. Ouvrez la [dernière version](../../releases/latest) et téléchargez **`DripDisplay-Setup.exe`**.
 2. Double-cliquez sur le fichier téléchargé. L'installation prend quelques secondes, sans droits d'administrateur, puis la fenêtre de Drip Display s'ouvre.
@@ -148,7 +148,7 @@ Il vous faut Windows 11 en 64 bits. Rien d'autre à installer avant.
 
 **Mettre à jour :** téléchargez le nouveau `DripDisplay-Setup.exe` et lancez-le. Vos réglages sont conservés.
 
-**Désinstaller :** Paramètres Windows → Applications → Applications installées → Drip Display → ⋯ → **Désinstaller**.
+**Désinstaller :** Paramètres Windows → Applications → Applications installées (sous Windows 10 : Applications et fonctionnalités) → Drip Display → ⋯ → **Désinstaller**.
 
 **Sans installation :** téléchargez plutôt `DripDisplay.exe` et lancez-le directement.
 
@@ -159,7 +159,7 @@ Il vous faut Windows 11 en 64 bits. Rien d'autre à installer avant.
 
 <div dir="rtl">
 
-به ویندوز ۱۱ نسخه‌ی ۶۴ بیتی نیاز دارید. لازم نیست قبلش چیز دیگری نصب کنید.
+به ویندوز ۱۱، یا ویندوز ۱۰ نسخه‌ی 2004 به بعد (آزمایشی)، از نوع ۶۴ بیتی نیاز دارید. لازم نیست قبلش چیز دیگری نصب کنید.
 
 1. صفحه‌ی [آخرین نسخه](../../releases/latest) را باز کنید و فایل **`DripDisplay-Setup.exe`** را دانلود کنید.
 2. روی فایل دانلودشده دو بار کلیک کنید. نصب چند ثانیه طول می‌کشد، دسترسی مدیر نمی‌خواهد و بعدش پنجره‌ی Drip Display باز می‌شود.
@@ -173,7 +173,7 @@ Il vous faut Windows 11 en 64 bits. Rien d'autre à installer avant.
 
 **به‌روزرسانی:** فایل `DripDisplay-Setup.exe` جدید را دانلود و اجرا کنید. تنظیماتتان می‌ماند.
 
-**حذف:** تنظیمات ویندوز ← Apps ← Installed apps ← Drip Display ← ⋯ ← **Uninstall**.
+**حذف:** تنظیمات ویندوز ← Apps ← Installed apps (در ویندوز ۱۰: Apps & features) ← Drip Display ← ⋯ ← **Uninstall**.
 
 **بدون نصب:** به‌جایش `DripDisplay.exe` را دانلود و مستقیم اجرا کنید.
 
@@ -201,6 +201,7 @@ Nothing is injected into Explorer and no system file is changed.
 | `src/ShellView.cs` | Reads icon positions and pictures from the Windows shell |
 | `src/App.cs`, `src/MainWindow.xaml` | Settings window, tray icon, start and exit |
 | `art/` | The logo, and the script that makes the app icon from it |
+| `src/Os.cs` | What differs between Windows 10 and 11, and where the wallpaper is |
 | `src/Installer.cs` | Installs and removes the program for the current user |
 | `src/Texts.cs` | Every text in every language; add a block there to add a language |
 
@@ -212,4 +213,6 @@ Settings are saved in `settings.ini` next to the program, or in `%LOCALAPPDATA%\
 
 - When a window is behind the taskbar, a screenshot can very rarely miss the glass, because the program leaves itself out of the picture for an instant while it looks at what is behind it.
 - In Task View (Win+Tab) the normal Windows taskbar is shown.
+- **Windows 10 support is experimental.** It is new in version 1.1. It was made on Windows 11 with a stand-in for the Windows 10 taskbar and has not run on a real Windows 10 PC yet. If the glass does not show correctly there, the program goes back to the normal taskbar by itself. Please [report](../../issues) what you see.
+- On Windows 10 the settings window has square corners, like other windows there.
 - Tested on one 1920×1080 screen at 100% scaling, with the dark theme. More screens, other scaling and the light theme are supported in the code but not tested yet.
