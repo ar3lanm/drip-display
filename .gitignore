@@ -1,0 +1,7 @@
+# Built by build.ps1; publish it under Releases instead
+DripDisplay.exe
+DripDisplay-Setup.exe
+
+# Personal settings and logs
+settings.ini
+error.log
